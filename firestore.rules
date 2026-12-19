@@ -54,8 +54,9 @@ service cloud.firestore {
     // Enrollments (deterministic ID: {classId}_{studentId})
     match /enrollments/{enrollmentId} {
       allow get: if isSignedIn()
-        && (resource.data.studentId == request.auth.uid
-            || isTeacher());
+        && (isTeacher()
+            || (resource == null && enrollmentId.matches('.*_' + request.auth.uid))
+            || (resource != null && resource.data.studentId == request.auth.uid));
       allow list: if isSignedIn()
         && (isTeacher()
             || resource.data.studentId == request.auth.uid);
@@ -70,7 +71,11 @@ service cloud.firestore {
 
     // Attendance sessions
     match /attendance_sessions/{sessionId} {
-      allow read: if isSignedIn()
+      allow get: if isSignedIn()
+        && (isTeacher()
+            || resource == null
+            || isEnrolled(resource.data.classId));
+      allow list: if isSignedIn()
         && (isTeacher()
             || isEnrolled(resource.data.classId));
       allow create: if isTeacher()
@@ -84,6 +89,7 @@ service cloud.firestore {
     match /quizzes/{sessionId} {
       allow get: if isSignedIn()
         && (isTeacher()
+            || resource == null
             || isEnrolled(resource.data.classId));
       allow list: if isTeacher();
       allow create, update: if isSignedIn()
@@ -95,6 +101,7 @@ service cloud.firestore {
     match /quiz_answer_keys/{sessionId} {
       allow get: if isSignedIn()
         && (isTeacher()
+            || resource == null
             || isEnrolled(resource.data.classId));
       allow list: if isTeacher();
       allow create, update: if isSignedIn()
@@ -105,8 +112,9 @@ service cloud.firestore {
     // Attendance records (deterministic ID: {sessionId}_{studentId}, immutable)
     match /attendance_records/{recordId} {
       allow get: if isSignedIn()
-        && (resource.data.studentId == request.auth.uid
-            || isTeacher());
+        && (isTeacher()
+            || (resource == null && recordId.matches('.*_' + request.auth.uid))
+            || (resource != null && resource.data.studentId == request.auth.uid));
       allow list: if isTeacher();
       allow create: if isSignedIn()
         && request.resource.data.studentId == request.auth.uid
@@ -118,8 +126,8 @@ service cloud.firestore {
     // Rejected attendance attempts audit log
     match /attendance_attempts/{attemptId} {
       allow get: if isSignedIn()
-        && (resource.data.studentId == request.auth.uid
-            || isTeacher());
+        && (isTeacher()
+            || (resource != null && resource.data.studentId == request.auth.uid));
       allow list: if isTeacher();
       allow create: if isSignedIn()
         && request.resource.data.studentId == request.auth.uid;

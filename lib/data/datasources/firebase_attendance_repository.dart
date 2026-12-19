@@ -154,11 +154,17 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
         );
       }
 
-      final enrollmentSnap = await _firestore
-          .collection(AppConstants.enrollmentsCollection)
-          .doc('${session.classId}_${user.uid}')
-          .get();
-      if (!enrollmentSnap.exists ||
+      DocumentSnapshot<Map<String, dynamic>>? enrollmentSnap;
+      try {
+        enrollmentSnap = await _firestore
+            .collection(AppConstants.enrollmentsCollection)
+            .doc('${session.classId}_${user.uid}')
+            .get();
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') rethrow;
+      }
+      if (enrollmentSnap == null ||
+          !enrollmentSnap.exists ||
           enrollmentSnap.data()?['status'] != 'active') {
         return await reject(
           AttendanceDecisionCode.notEnrolled,
@@ -170,8 +176,17 @@ class FirebaseAttendanceRepository implements AttendanceRepository {
       final recordRef = _firestore
           .collection(AppConstants.attendanceRecordsCollection)
           .doc(recordId);
-      final existingRecord = await recordRef.get();
-      if (existingRecord.exists) {
+      DocumentSnapshot<Map<String, dynamic>>? existingRecord;
+      try {
+        existingRecord = await recordRef.get();
+      } on FirebaseException catch (e) {
+        // Under strict get rules that dereference resource.data without a
+        // resource == null check, reading a non-existent record throws
+        // permission-denied. If a record already exists for this student,
+        // get() succeeds (and duplicate overwrites remain blocked by rules).
+        if (e.code != 'permission-denied') rethrow;
+      }
+      if (existingRecord != null && existingRecord.exists) {
         return await reject(
           AttendanceDecisionCode.alreadyRecorded,
           'Your attendance has already been recorded for this session.',

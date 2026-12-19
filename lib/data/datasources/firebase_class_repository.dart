@@ -207,9 +207,21 @@ class FirebaseClassRepository implements ClassRepository {
       final classId = classDoc.id;
       final enrollmentId = '${classId}_${user.uid}';
       final enrollmentRef = _enrollmentsRef.doc(enrollmentId);
-      final existing = await enrollmentRef.get();
-      if (existing.exists && existing.data() != null) {
-        return EnrollmentModel.fromMap(existing.data()!, id: existing.id);
+
+      // Query by studentId + classId instead of doc.get() so checking for an
+      // existing enrollment works even when the document does not exist yet
+      // under strict Firestore get rules (where resource == null).
+      final existingQuery = await _enrollmentsRef
+          .where('studentId', isEqualTo: user.uid)
+          .where('classId', isEqualTo: classId)
+          .limit(1)
+          .get();
+      if (existingQuery.docs.isNotEmpty) {
+        final existingDoc = existingQuery.docs.first;
+        return EnrollmentModel.fromMap(
+          existingDoc.data(),
+          id: existingDoc.id,
+        );
       }
 
       final profileSnap = await _firestore
