@@ -266,50 +266,57 @@ class _StudentQuizScreenState extends ConsumerState<StudentQuizScreen> {
                     final qIdx = entry.key;
                     final q = entry.value;
                     final selected = state.selectedAnswers[qIdx];
+                    final isEditable = isActive && !isAlreadyRecorded;
 
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Question ${qIdx + 1}: ${q.prompt}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 8),
-                            RadioGroup<int>(
-                              groupValue: selected,
-                              onChanged: (!isActive || isAlreadyRecorded)
-                                  ? (_) {}
-                                  : (val) {
-                                      if (val != null) {
-                                        vm.selectAnswer(
-                                          questionIndex: qIdx,
-                                          optionIndex: val,
-                                        );
-                                      }
-                                    },
-                              child: Column(
-                                children: q.options.asMap().entries.map(
-                                  (optEntry) {
-                                    final optIdx = optEntry.key;
-                                    return RadioListTile<int>(
-                                      key: Key('student_q${qIdx}_opt$optIdx'),
-                                      dense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                      value: optIdx,
-                                      enabled: isActive && !isAlreadyRecorded,
-                                      title: Text(optEntry.value),
-                                    );
-                                  },
-                                ).toList(),
+                    return AnimatedOpacity(
+                      key: Key('student_q${qIdx}_opacity'),
+                      opacity: isEditable ? 1.0 : 0.6,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Question ${qIdx + 1}: ${q.prompt}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              RadioGroup<int>(
+                                groupValue: selected,
+                                onChanged: !isEditable
+                                    ? (_) {}
+                                    : (val) {
+                                        if (val != null) {
+                                          vm.selectAnswer(
+                                            questionIndex: qIdx,
+                                            optionIndex: val,
+                                          );
+                                        }
+                                      },
+                                child: Column(
+                                  children: q.options.asMap().entries.map(
+                                    (optEntry) {
+                                      final optIdx = optEntry.key;
+                                      return RadioListTile<int>(
+                                        key: Key('student_q${qIdx}_opt$optIdx'),
+                                        dense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                        value: optIdx,
+                                        enabled: isEditable,
+                                        title: Text(optEntry.value),
+                                      );
+                                    },
+                                  ).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

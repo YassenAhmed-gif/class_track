@@ -128,52 +128,54 @@ class _CircularSessionCountdownState extends State<CircularSessionCountdown>
         final ringSize = widget.size.r.clamp(88.0, 160.0);
         return Semantics(
           label: 'Session time remaining: $minutes minutes $seconds seconds',
-          child: SizedBox(
-            width: ringSize,
-            height: ringSize,
-            child: CustomPaint(
-              painter: _CountdownRingPainter(
-                progress: fraction,
-                ringColor: ringColor,
-                trackColor: ringColor.withValues(alpha: 0.16),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '$minutes:$seconds',
-                          key: const Key('countdown_timer_text'),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 22.sp,
-                                color: ringColor,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          remainingSeconds > 0 ? 'REMAINING' : 'EXPIRED',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(
-                                color: ringColor.withValues(alpha: 0.85),
-                                letterSpacing: 1.0,
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ],
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: ringSize,
+              height: ringSize,
+              child: CustomPaint(
+                painter: _CountdownRingPainter(
+                  progress: fraction,
+                  ringColor: ringColor,
+                  trackColor: ringColor.withValues(alpha: 0.16),
+                ),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$minutes:$seconds',
+                            key: const Key('countdown_timer_text'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 22.sp,
+                                  color: ringColor,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            remainingSeconds > 0 ? 'REMAINING' : 'EXPIRED',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: ringColor.withValues(alpha: 0.85),
+                                  letterSpacing: 1.0,
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
