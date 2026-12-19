@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_theme.dart';
 
 class AppErrorBanner extends StatelessWidget {
@@ -15,22 +16,27 @@ class AppErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
         color: AppTheme.rejectedRedBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppTheme.rejectedRed.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: AppTheme.rejectedRed),
-          const SizedBox(width: 10),
+          Icon(
+            Icons.error_outline_rounded,
+            color: AppTheme.rejectedRed,
+            size: 22.sp,
+          ),
+          SizedBox(width: 10.w),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppTheme.rejectedRed,
                 fontWeight: FontWeight.w500,
+                fontSize: 13.5.sp,
               ),
             ),
           ),
@@ -63,29 +69,31 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: Colors.blueGrey.shade300),
-            const SizedBox(height: 14),
+            Icon(icon, size: 56.sp, color: Colors.blueGrey.shade300),
+            SizedBox(height: 14.h),
             Text(
               title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
+                    fontSize: 16.sp,
                   ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Text(
               subtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.blueGrey.shade600,
+                    fontSize: 14.sp,
                   ),
             ),
             if (action != null) ...[
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               action!,
             ],
           ],
@@ -107,8 +115,13 @@ class AppLoadingView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const CircularProgressIndicator(),
-          const SizedBox(height: 14),
-          Text(message, style: Theme.of(context).textTheme.bodyMedium),
+          SizedBox(height: 14.h),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: 14.sp,
+                ),
+          ),
         ],
       ),
     );

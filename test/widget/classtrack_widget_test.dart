@@ -9,6 +9,7 @@ import 'package:class_track/features/attendance/view/punch_in_screen.dart';
 import 'package:class_track/features/quiz/view/student_quiz_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../fakes/fake_repositories.dart';
 
@@ -47,11 +48,17 @@ void main() {
               attendanceRepositoryProvider.overrideWithValue(attendanceRepo),
               locationServiceProvider.overrideWithValue(farLocation),
             ],
-            child: MaterialApp(
-              theme: AppTheme.lightTheme,
-              home: PunchInScreen(
-                sessionId: session.sessionId,
-                initialSession: session,
+            child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              minTextAdapt: true,
+              splitScreenMode: true,
+              fontSizeResolver: AppTheme.clampedFontSize,
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.responsiveLightTheme,
+                home: PunchInScreen(
+                  sessionId: session.sessionId,
+                  initialSession: session,
+                ),
               ),
             ),
           ),
@@ -118,12 +125,18 @@ void main() {
               attendanceRepositoryProvider.overrideWithValue(attendanceRepo),
               locationServiceProvider.overrideWithValue(FakeLocationService()),
             ],
-            child: MaterialApp(
-              theme: AppTheme.lightTheme,
-              home: StudentQuizScreen(
-                sessionId: session.sessionId,
-                initialSession: session,
-                initialQuiz: publicQuiz,
+            child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              minTextAdapt: true,
+              splitScreenMode: true,
+              fontSizeResolver: AppTheme.clampedFontSize,
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.responsiveLightTheme,
+                home: StudentQuizScreen(
+                  sessionId: session.sessionId,
+                  initialSession: session,
+                  initialQuiz: publicQuiz,
+                ),
               ),
             ),
           ),
@@ -179,30 +192,36 @@ void main() {
         final expiry = fixedNow.add(const Duration(seconds: 2));
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: StatefulBuilder(
-              builder: (context, setState) {
-                return Scaffold(
-                  body: Column(
-                    children: [
-                      SessionStatusBanner(
-                        isActive: !expiredCalled,
-                        modeLabel: 'Location Punch-In',
-                        allowedRadiusMeters: 25,
-                      ),
-                      CircularSessionCountdown(
-                        expiryTime: expiry,
-                        totalDurationSeconds: 120,
-                        nowProvider: () => fixedNow,
-                        onExpired: () {
-                          setState(() => expiredCalled = true);
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
+          ScreenUtilInit(
+            designSize: const Size(390, 844),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            fontSizeResolver: AppTheme.clampedFontSize,
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.responsiveLightTheme,
+              home: StatefulBuilder(
+                builder: (context, setState) {
+                  return Scaffold(
+                    body: Column(
+                      children: [
+                        SessionStatusBanner(
+                          isActive: !expiredCalled,
+                          modeLabel: 'Location Punch-In',
+                          allowedRadiusMeters: 25,
+                        ),
+                        CircularSessionCountdown(
+                          expiryTime: expiry,
+                          totalDurationSeconds: 120,
+                          nowProvider: () => fixedNow,
+                          onExpired: () {
+                            setState(() => expiredCalled = true);
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         );

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_theme.dart';
 
@@ -124,11 +125,12 @@ class _CircularSessionCountdownState extends State<CircularSessionCountdown>
                 ? AppTheme.warningAmber
                 : AppTheme.secondaryTeal;
 
+        final ringSize = widget.size.r.clamp(88.0, 160.0);
         return Semantics(
           label: 'Session time remaining: $minutes minutes $seconds seconds',
           child: SizedBox(
-            width: widget.size,
-            height: widget.size,
+            width: ringSize,
+            height: ringSize,
             child: CustomPaint(
               painter: _CountdownRingPainter(
                 progress: fraction,
@@ -136,28 +138,44 @@ class _CircularSessionCountdownState extends State<CircularSessionCountdown>
                 trackColor: ringColor.withValues(alpha: 0.16),
               ),
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$minutes:$seconds',
-                      key: const Key('countdown_timer_text'),
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: ringColor,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$minutes:$seconds',
+                          key: const Key('countdown_timer_text'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 22.sp,
+                                color: ringColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          remainingSeconds > 0 ? 'REMAINING' : 'EXPIRED',
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(
+                                color: ringColor.withValues(alpha: 0.85),
+                                letterSpacing: 1.0,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      remainingSeconds > 0 ? 'REMAINING' : 'EXPIRED',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: ringColor.withValues(alpha: 0.85),
-                            letterSpacing: 1.0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

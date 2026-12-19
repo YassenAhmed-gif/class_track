@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_theme.dart';
 
 enum AttendanceBannerTone { neutral, accepted, rejected }
@@ -45,10 +46,12 @@ class AttendanceResultBanner extends StatelessWidget {
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeInOut,
       width: double.infinity,
-      padding: EdgeInsets.all(tone == AttendanceBannerTone.neutral ? 14 : 18),
+      padding: EdgeInsets.all(
+        (tone == AttendanceBannerTone.neutral ? 14 : 18).r,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: fg.withValues(alpha: tone == AttendanceBannerTone.neutral ? 0.25 : 0.7),
           width: tone == AttendanceBannerTone.neutral ? 1.0 : 1.8,
@@ -66,8 +69,8 @@ class AttendanceResultBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: fg, size: 28),
-          const SizedBox(width: 12),
+          Icon(icon, color: fg, size: 28.sp),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,22 +80,25 @@ class AttendanceResultBanner extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: fg,
                         fontWeight: FontWeight.w700,
+                        fontSize: 16.sp,
                       ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   message,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: fg.withValues(alpha: 0.92),
+                        fontSize: 14.sp,
                       ),
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   Text(
                     subtitle!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: fg.withValues(alpha: 0.8),
                           fontWeight: FontWeight.w500,
+                          fontSize: 12.sp,
                         ),
                   ),
                 ],
@@ -138,38 +144,39 @@ class SessionStatusBanner extends StatelessWidget {
           ? Container(
               key: const ValueKey('session_active_banner'),
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               decoration: BoxDecoration(
                 color: AppTheme.acceptedGreenBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(
                   color: AppTheme.acceptedGreen.withValues(alpha: 0.4),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.sensors_rounded,
                     color: AppTheme.acceptedGreen,
+                    size: 24.sp,
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Session Active',
                           style: TextStyle(
                             color: AppTheme.acceptedGreen,
                             fontWeight: FontWeight.w700,
-                            fontSize: 15,
+                            fontSize: 15.sp,
                           ),
                         ),
                         Text(
                           '$modeLabel • Allowed radius: ${allowedRadiusMeters.toStringAsFixed(0)}m',
                           style: TextStyle(
                             color: AppTheme.acceptedGreen.withValues(alpha: 0.85),
-                            fontSize: 12.5,
+                            fontSize: 12.5.sp,
                           ),
                         ),
                       ],
@@ -181,25 +188,29 @@ class SessionStatusBanner extends StatelessWidget {
           : Container(
               key: const ValueKey('session_expired_banner'),
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               decoration: BoxDecoration(
                 color: AppTheme.rejectedRedBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(
                   color: AppTheme.rejectedRed.withValues(alpha: 0.4),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.timer_off_rounded, color: AppTheme.rejectedRed),
-                  SizedBox(width: 10),
+                  Icon(
+                    Icons.timer_off_rounded,
+                    color: AppTheme.rejectedRed,
+                    size: 24.sp,
+                  ),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
                       'Session Expired — Attendance Closed',
                       style: TextStyle(
                         color: AppTheme.rejectedRed,
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: 15.sp,
                       ),
                     ),
                   ),
